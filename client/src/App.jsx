@@ -11,6 +11,7 @@ function App() {
   const [statusFilter, setStatusFilter] = useState('All');
   const [sortOrder, setSortOrder] = useState('newest');
   const [selectedNotes, setSelectedNotes] = useState(null);
+  const [activePage, setActivePage] = useState('dashboard');
 
   const [formData, setFormData] = useState({
     company: '',
@@ -157,15 +158,38 @@ function App() {
         <h2>JobTrack</h2>
 
         <nav>
-          <p className="active">Dashboard</p>
-          <p>Applications</p>
+          <p
+            className={activePage === 'dashboard' ? 'active' : ''}
+            onClick={() => {
+              setActivePage('dashboard');
+              resetForm();
+            }}
+          >
+            Dashboard
+          </p>
+
+          <p
+            className={activePage === 'applications' ? 'active' : ''}
+            onClick={() => {
+              setActivePage('applications');
+              resetForm();
+            }}
+          >
+            Applications
+          </p>
         </nav>
       </aside>
 
       <main className="main-content">
         <header>
-          <h1>Dashboard</h1>
-          <p>Track and manage your job applications</p>
+          <h1>
+            {activePage === 'dashboard' ? 'Dashboard' : 'Applications'}
+          </h1>
+          <p>
+            {activePage === 'dashboard'
+              ? 'Track and manage your job applications'
+              : 'View and manage all your job applications'}
+          </p>
         </header>
 
         <button
@@ -243,121 +267,128 @@ function App() {
           </form>
         )}
 
-        <section className="stats">
-          <div className="stat-card">
-            <h3>Total Applications</h3>
-            <h2>{totalApplications}</h2>
-          </div>
-
-          <div className="stat-card">
-            <h3>Applied</h3>
-            <h2>{appliedCount}</h2>
-          </div>
-
-          <div className="stat-card">
-            <h3>Interviews</h3>
-            <h2>{interviewCount}</h2>
-          </div>
-
-          <div className="stat-card">
-            <h3>Offers</h3>
-            <h2>{selectedCount}</h2>
-          </div>
-        </section>
-
-        <section className="applications">
-          <h2>All Applications</h2>
-
-          <div className="application-filters">
-            <input
-              type="text"
-              placeholder="Search company or job role..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
-              <option value="All">All Statuses</option>
-              <option value="Applied">Applied</option>
-              <option value="Shortlisted">Shortlisted</option>
-              <option value="Interview">Interview</option>
-              <option value="Selected">Selected</option>
-              <option value="Rejected">Rejected</option>
-            </select>
-
-            <select
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value)}
-            >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-            </select>
-          </div>
-
-          {sortedApplications.length === 0 ? (
-            <p>No matching applications found.</p>
-          ) : (
-            <div className="table-container">
-              <table className="applications-table">
-                <thead>
-                  <tr>
-                    <th>Company</th>
-                    <th>Job Role</th>
-                    <th>Applied Date</th>
-                    <th>Status</th>
-                    <th>Notes</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {sortedApplications.map((app) => (
-                    <tr key={app._id}>
-                      <td className="company-name">{app.company}</td>
-                      <td>{app.role}</td>
-
-                      <td>
-                        {app.appliedDate
-                          ? new Date(app.appliedDate).toLocaleDateString('en-GB')
-                          : '-'}
-                      </td>
-
-                      <td>
-                        <span className={getStatusClass(app.status)}>
-                          {app.status}
-                        </span>
-                      </td>
-
-                      <td>
-                        <button
-                          className="view-notes-button"
-                          onClick={() => setSelectedNotes(app)}
-                        >
-                          View Notes
-                        </button>
-                      </td>
-
-                      <td className="action-buttons">
-                        <button onClick={() => handleEdit(app)}>
-                          Edit
-                        </button>
-
-                        <button onClick={() => handleDelete(app._id)}>
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {/* Dashboard Statistics */}
+        {activePage === 'dashboard' && (
+          <section className="stats">
+            <div className="stat-card">
+              <h3>Total Applications</h3>
+              <h2>{totalApplications}</h2>
             </div>
-          )}
-        </section>
+
+            <div className="stat-card">
+              <h3>Applied</h3>
+              <h2>{appliedCount}</h2>
+            </div>
+
+            <div className="stat-card">
+              <h3>Interviews</h3>
+              <h2>{interviewCount}</h2>
+            </div>
+
+            <div className="stat-card">
+              <h3>Offers</h3>
+              <h2>{selectedCount}</h2>
+            </div>
+          </section>
+        )}
+
+        {/* Applications Page */}
+        {activePage === 'applications' && (
+          <section className="applications">
+            <h2>All Applications</h2>
+
+            <div className="application-filters">
+              <input
+                type="text"
+                placeholder="Search company or job role..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="All">All Statuses</option>
+                <option value="Applied">Applied</option>
+                <option value="Shortlisted">Shortlisted</option>
+                <option value="Interview">Interview</option>
+                <option value="Selected">Selected</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+
+              <select
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value)}
+              >
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+              </select>
+            </div>
+
+            {sortedApplications.length === 0 ? (
+              <p>No matching applications found.</p>
+            ) : (
+              <div className="table-container">
+                <table className="applications-table">
+                  <thead>
+                    <tr>
+                      <th>Company</th>
+                      <th>Job Role</th>
+                      <th>Applied Date</th>
+                      <th>Status</th>
+                      <th>Notes</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {sortedApplications.map((app) => (
+                      <tr key={app._id}>
+                        <td className="company-name">{app.company}</td>
+                        <td>{app.role}</td>
+
+                        <td>
+                          {app.appliedDate
+                            ? new Date(app.appliedDate).toLocaleDateString('en-GB')
+                            : '-'}
+                        </td>
+
+                        <td>
+                          <span className={getStatusClass(app.status)}>
+                            {app.status}
+                          </span>
+                        </td>
+
+                        <td>
+                          <button
+                            className="view-notes-button"
+                            onClick={() => setSelectedNotes(app)}
+                          >
+                            View Notes
+                          </button>
+                        </td>
+
+                        <td className="action-buttons">
+                          <button onClick={() => handleEdit(app)}>
+                            Edit
+                          </button>
+
+                          <button onClick={() => handleDelete(app._id)}>
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
       </main>
 
+      {/* Notes Popup */}
       {selectedNotes && (
         <div
           className="modal-overlay"
