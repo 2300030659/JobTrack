@@ -546,3 +546,16 @@ form button {
     padding: 20px;
   }
 }
+/* Fix form input text visibility */
+input,
+textarea,
+select {
+  color: #222 !important;
+  background-color: #fff;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #777 !important;
+  opacity: 1;
+}
